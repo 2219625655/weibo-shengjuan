@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>沈倦的微博</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --weibo-orange: #ff8200;
+      --weibo-red: #e6162d;
+      --bg: #f2f2f2;
+      --card: #ffffff;
+      --text: #333;
+      --text-secondary: #939393;
+      --border: #e6e6e6;
+      --link: #507daf;
+      --vip-gold: #f5a623;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* 顶部导航 */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+
+    .navbar-inner {
+      width: 100%;
+      max-width: 940px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--weibo-orange);
+    }
+
+    .logo svg { width: 28px; height: 28px; }
+
+    .nav-search {
+      flex: 1;
+      max-width: 360px;
+      margin: 0 24px;
+      position: relative;
+    }
+
+    .nav-search input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0 16px 0 36px;
+      background: #f7f7f7;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .nav-search input:focus { border-color: var(--weibo-orange); background: #fff; }
+
+    .nav-search::before {
+      content: "🔍";
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .nav-links span:hover { color: var(--weibo-orange); cursor: pointer; }
+
+    /* 封面 & 个人信息 */
+    .profile-header {
+      background: var(--card);
+      margin-bottom: 10px;
+    }
+
+    .cover {
+      height: 280px;
+      background: url("images/cover.jpg") center/cover no-repeat;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,.15), rgba(0,0,0,.45));
+    }
+
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cover-text {
+      position: absolute;
+      bottom: 24px;
+      right: 40px;
+      color: rgba(255,255,255,.55);
+      font-size: 48px;
+      font-weight: 200;
+      letter-spacing: 8px;
+      z-index: 1;
+    }
+
+    .profile-info {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 0 16px 20px;
+      position: relative;
+    }
+
+    .avatar-wrap {
+      position: absolute;
+      top: -50px;
+      left: 16px;
+    }
+
+    .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 4px solid var(--card);
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,.15);
+      background: #eee;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-actions {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 12px;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 6px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: all .2s;
+    }
+
+    .btn:hover { background: #f7f7f7; }
+
+    .btn-primary {
+      background: var(--weibo-orange);
+      color: #fff;
+      border-color: var(--weibo-orange);
+    }
+
+    .btn-primary:hover { background: #e67400; }
+
+    .profile-detail {
+      margin-top: 56px;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .name {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-vip {
+      background: linear-gradient(90deg, #f5a623, #f7c948);
+      color: #fff;
+    }
+
+    .badge-company {
+      background: #eef4fb;
+      color: var(--link);
+      border: 1px solid #d0e3f5;
+    }
+
+    .verified {
+      width: 18px;
+      height: 18px;
+      background: var(--weibo-orange);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+    }
+
+    .bio {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--text);
+      max-width: 600px;
+    }
+
+    .meta {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .meta span::before { margin-right: 4px; }
+
+    .stats {
+      margin-top: 14px;
+      display: flex;
+      gap: 24px;
+      font-size: 14px;
+    }
+
+    .stats strong { color: var(--text); font-weight: 600; }
+    .stats span { color: var(--text-secondary); }
+
+    /* 标签页 */
+    .tabs {
+      max-width: 940px;
+      margin: 0 auto;
+      background: var(--card);
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+    }
+
+    .tab {
+      padding: 14px 20px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .2s;
+    }
+
+    .tab.active {
+      color: var(--weibo-orange);
+      border-bottom-color: var(--weibo-orange);
+      font-weight: 600;
+    }
+
+    .tab:hover { color: var(--weibo-orange); }
+
+    /* 主内容区 */
+    .main {
+      max-width: 940px;
+      margin: 10px auto 40px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 10px;
+    }
+
+    /* 微博列表 */
+    .feed { display: flex; flex-direction: column; gap: 10px; }
+
+    .post {
+      background: var(--card);
+      border-radius: 4px;
+      padding: 16px 20px;
+      transition: box-shadow .2s;
+    }
+
+    .post:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+
+    .post-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .post-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #eee;
+    }
+
+    .post-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .post-body { flex: 1; min-width: 0; }
+
+    .post-name {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .post-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+
+    .tag-life { background: #fff3e0; color: #e65100; }
+    .tag-work { background: #e3f2fd; color: #1565c0; }
+    .tag-company { background: #f3e5f5; color: #7b1fa2; }
+
+    .post-time {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .post-content {
+      margin-top: 10px;
+      font-size: 15px;
+      line-height: 1.7;
+      word-break: break-word;
+    }
+
+    .post-content .topic {
+      color: var(--link);
+      cursor: pointer;
+    }
+
+    .post-content .topic:hover { text-decoration: underline; }
+
+    .post-images {
+      margin-top: 12px;
+      display: grid;
+      gap: 4px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .post-images.cols-1 { grid-template-columns: 1fr; max-width: 360px; }
+    .post-images.cols-2 { grid-template-columns: 1fr 1fr; max-width: 360px; }
+    .post-images.cols-3 { grid-template-columns: 1fr 1fr 1fr; max-width: 360px; }
+
+    .post-img {
+      aspect-ratio: 1;
+      overflow: hidden;
+      cursor: pointer;
+      background: #eee;
+    }
+
+    .post-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .3s, opacity .2s;
+    }
+
+    .post-img:hover img { opacity: .92; transform: scale(1.03); }
+
+    .post-card-link {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .post-card-link:hover { background: #fafafa; }
+
+    .card-thumb {
+      width: 120px;
+      height: 80px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #eee;
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-info {
+      padding: 10px 14px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .post-actions {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-around;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .post-action {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 4px;
+      transition: all .2s;
+    }
+
+    .post-action:hover { color: var(--weibo-orange); background: #fff8f0; }
+
+    /* 图片预览 */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, .88);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.active { display: flex; }
+
+    .lightbox img {
+      max-width: min(92vw, 900px);
+      max-height: 88vh;
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+      cursor: default;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .15);
+      color: #fff;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .lightbox-close:hover { background: rgba(255, 255, 255, .3); }
+
+    /* 侧边栏 */
+    .sidebar { display: flex; flex-direction: column; gap: 10px; }
+
+    .sidebar-card {
+      background: var(--card);
+      border-radius: 4px;
+      padding: 16px;
+    }
+
+    .sidebar-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .company-info p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .biz-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .biz-tag {
+      padding: 4px 12px;
+      background: #f7f7f7;
+      border-radius: 14px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .hot-topic {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .hot-topic:hover .topic-name { color: var(--weibo-orange); }
+
+    .topic-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .topic-hot {
+      font-size: 11px;
+      color: var(--weibo-red);
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    .recommend-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .rec-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #666;
+      flex-shrink: 0;
+    }
+
+    .rec-info { flex: 1; min-width: 0; }
+    .rec-name { font-size: 13px; font-weight: 600; }
+    .rec-desc { font-size: 11px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .rec-follow {
+      font-size: 12px;
+      color: var(--weibo-orange);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 底部 */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .main { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .nav-search { display: none; }
+      .cover { height: 180px; }
+      .cover-text { font-size: 28px; right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+        微博
+      </div>
+      <div class="nav-search">
+        <input type="text" placeholder="搜索微博、用户">
+      </div>
+      <div class="nav-links">
+        <span>首页</span>
+        <span>消息</span>
+        <span>设置</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 个人主页头部 -->
+  <header class="profile-header">
+    <div class="cover">
+      <div class="cover-text">SHEN GROUP</div>
+    </div>
+    <div class="profile-info">
+      <div class="avatar-wrap">
+        <div class="avatar"><img src="23456.jpg" alt="沈倦"></div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn">私信</button>
+        <button class="btn btn-primary">+ 关注</button>
+      </div>
+      <div class="profile-detail">
+        <div class="name-row">
+          <span class="name">沈倦</span>
+          <span class="verified">V</span>
+          <span class="badge badge-vip">✦ 微博会员</span>
+          <span class="badge badge-company">沈氏集团</span>
+        </div>
+        <p class="bio">
+          沈氏集团<br>
+          偶尔发发日常，偶尔替公司站台。人生太短，别把所有时间都花在开会上。
+        </p>
+        <div class="meta">
+          <span>📍 江城</span>
+          <span>🎓 海外留学</span>
+          <span>📅 2019年3月 加入微博</span>
+        </div>
+        <div class="stats">
+          <div><strong>128</strong> <span>关注</span></div>
+          <div><strong>86.4万</strong> <span>粉丝</span></div>
+          <div><strong>1,247</strong> <span>微博</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab active">全部微博</div>
+      <div class="tab">原创</div>
+      <div class="tab">图片</div>
+      <div class="tab">视频</div>
+      <div class="tab">赞过</div>
+    </div>
+  </header>
+
+  <!-- BEGIN MAIN CONTENT -->
+  <div class="main">
+    <!-- 微博信息流 -->
+    <div class="feed">
+
+      <!-- 工作 - 医药 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-work">工作</span>
+            </div>
+            <div class="post-time">6月24日 09:30 · 来自 iPhone 16 Pro</div>
+            <div class="post-content">
+              今天陪父亲去了东浦，视察集团旗下<span class="topic">#沈氏生物医药#</span>的新研发中心。三期临床的数据比预期还要好，团队这两年的辛苦没有白费。医药这条路，急不得也松不得。为所有在实验室里熬夜的同事们点个赞 👏
+            </div>
+            <div class="post-images cols-2">
+              <div class="post-img"><img src="images/pharma-1.jpg" alt="实验室局部"></div>
+              <div class="post-img"><img src="images/pharma-2.jpg" alt="东浦研发中心外立面"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 892</span>
+              <span class="post-action">💬 评论 356</span>
+              <span class="post-action">♡ 4,521</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 公司日常 - 下午茶 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-company">公司日常</span>
+            </div>
+            <div class="post-time">6月24日 16:45 · 来自 iPhone 16 Pro</div>
+            <div class="post-content">
+              东浦出差回来，正好赶上行政部在 26 楼搞周五下午茶。蛋挞、奶茶、水果塔摆了一长桌，市场部的同事排队比早高峰还积极 😂 老爹路过瞄了我一眼："你还带头吃零食？"——开会开了一上午，吃块蛋挞不过分吧。<span class="topic">#沈氏日常#</span>
+            </div>
+            <div class="post-images cols-2">
+              <div class="post-img"><img src="images/office-snack.jpg" alt="茶水间下午茶"></div>
+              <div class="post-img"><img src="images/office-tea.jpg" alt="咖啡与甜点"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 1,456</span>
+              <span class="post-action">💬 523</span>
+              <span class="post-action">♡ 6,789</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 公司日常 - 便装周 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-company">公司日常</span>
+            </div>
+            <div class="post-time">6月23日 11:52 · 来自 微博 weibo.com</div>
+            <div class="post-content">
+              沈氏本周是「便装周」，难得见同事们不穿西装。我在茶水间碰见法务的老王，他穿了件乐队 T 恤，跟我聊了十分钟摇滚——共事三年，第一次知道他会弹吉他 🎸 在这个位置上待久了，有时候觉得，公司最该有的氛围不是紧张，是让人敢在走廊里笑出声。<span class="topic">#沈氏日常#</span>
+            </div>
+            <div class="post-images cols-1">
+              <div class="post-img"><img src="images/office-lounge.jpg" alt="办公室休息区"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 987</span>
+              <span class="post-action">💬 412</span>
+              <span class="post-action">♡ 5,234</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 个人生活 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-life">日常</span>
+            </div>
+            <div class="post-time">6月22日 21:15 · 来自 微博 weibo.com</div>
+            <div class="post-content">
+              连续开了三天会，今晚终于能喘口气。一个人开车上了高架，江城的夜景还是百看不厌。有时候觉得，这座城市最迷人的不是江滩的灯火，是凌晨两点还亮着灯的写字楼——包括 ours 😂
+            </div>
+            <div class="post-images cols-1">
+              <div class="post-img"><img src="images/shanghai-night.jpg" alt="江城夜景局部"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 1,203</span>
+              <span class="post-action">💬 678</span>
+              <span class="post-action">♡ 8,934</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 公司 - 文旅 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-company">沈氏文旅</span>
+            </div>
+            <div class="post-time">6月20日 14:08 · 来自 微博 weibo.com</div>
+            <div class="post-content">
+              在海城，<span class="topic">#沈氏文旅#</span> 旗下「云栖古镇」项目正式开业了！这不是一个简单的商业综合体，是我们想做的"活的历史"——每一栋建筑、每一条街巷，都藏着故事。周末带家人来走走，比任何 PPT 都有说服力。欢迎来打卡 📸
+            </div>
+            <div class="post-images cols-3">
+              <div class="post-img"><img src="images/town-1.jpg" alt="古镇飞檐局部"></div>
+              <div class="post-img"><img src="images/town-2.jpg" alt="海城街巷"></div>
+              <div class="post-img"><img src="images/town-3.jpg" alt="古镇石板巷"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 2,341</span>
+              <span class="post-action">💬 1,102</span>
+              <span class="post-action">♡ 12,567</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 个人 - 运动 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-life">日常</span>
+            </div>
+            <div class="post-time">6月18日 07:45 · 来自 Apple Watch</div>
+            <div class="post-content">
+              晨跑 8 公里 ✓ 父亲说我"坐办公室坐废了"，于是每早 6:30 成了我的固定节目。我也得有好身体，不然怎么跟老爷子拼精力？<span class="topic">#沈倦的晨跑日记#</span>
+            </div>
+            <div class="post-images cols-1">
+              <div class="post-img"><img src="images/morning-run.jpg" alt="清晨的江城街道"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 567</span>
+              <span class="post-action">💬 234</span>
+              <span class="post-action">♡ 3,891</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 工作 - 科技 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-work">工作</span>
+            </div>
+            <div class="post-time">6月15日 16:22 · 来自 微博 weibo.com</div>
+            <div class="post-content">
+              刚从南市飞回来。沈氏科技今日在南市发布了新一代 AI 医疗辅助诊断系统「明鉴 3.0」。从 0 到 1 用了三年，从 1 到 10 可能只需要一年。科技改变的不只是效率，是让好的医疗资源触达更多人。完整发布会回顾 ↓
+            </div>
+            <div class="post-card-link">
+              <div class="card-thumb"><img src="images/tech-launch.jpg" alt="南市现代建筑局部"></div>
+              <div class="card-info">
+                <div class="card-title">沈氏科技「明鉴 3.0」南市发布会全程回顾</div>
+                <div class="card-desc">沈氏集团 · 科技板块</div>
+              </div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 3,456</span>
+              <span class="post-action">💬 987</span>
+              <span class="post-action">♡ 15,234</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 个人 - 读书 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-life">日常</span>
+            </div>
+            <div class="post-time">6月12日 23:50 · 来自 Kindle</div>
+            <div class="post-content">
+              深夜读书。最近在看《人类简史》，尤瓦尔说农业革命是"史上最大的骗局"——想想我们沈氏从传统商业转型到如今的多元布局，有时候也会想：我们这一代人，到底是在创造历史，还是被历史推着走？🤔 有同感的来聊聊
+            </div>
+            <div class="post-images cols-1">
+              <div class="post-img"><img src="images/reading.jpg" alt="书桌与书本局部"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 445</span>
+              <span class="post-action">💬 567</span>
+              <span class="post-action">♡ 2,103</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 公司 - 商业 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-company">沈氏商业</span>
+            </div>
+            <div class="post-time">6月10日 11:00 · 来自 微博 weibo.com</div>
+            <div class="post-content">
+              <span class="topic">#沈氏商业#</span> 东浦出差刚结束，集团年度战略发布会也在东浦圆满举行。沈氏商业板块今年重点布局新零售与跨境贸易，"让优质生活触手可及"——这不只是 slogan，是我们给消费者的承诺。
+            </div>
+            <div class="post-images cols-2">
+              <div class="post-img"><img src="images/business-1.jpg" alt="东浦霓虹街景局部"></div>
+              <div class="post-img"><img src="images/business-2.jpg" alt="东浦商业街"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 789</span>
+              <span class="post-action">💬 345</span>
+              <span class="post-action">♡ 5,678</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 个人 - 家庭 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-life">日常</span>
+            </div>
+            <div class="post-time">6月8日 18:30 · 来自 微博 weibo.com</div>
+            <div class="post-content">
+              父亲节，陪老爷子下了盘棋。他说："倦啊，集团交到你手上，我不担心生意，担心的是你把所有事都扛自己肩上。" 愣了一下，然后笑了。归根到底，我也是儿子。祝所有父亲节日快乐 ❤️
+            </div>
+            <div class="post-images cols-1">
+              <div class="post-img"><img src="images/chess-tea.jpg" alt="棋盘与茶杯局部"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 1,567</span>
+              <span class="post-action">💬 892</span>
+              <span class="post-action">♡ 9,012</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 工作 - 集团综合 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-work">工作</span>
+            </div>
+            <div class="post-time">6月5日 10:00 · 来自 微博 weibo.com</div>
+            <div class="post-content">
+              沈氏集团 2025 第一季度财报出炉。医药、文旅、科技、商业四大板块均实现稳健增长。看到这份成绩单，我既欣慰也清醒——成绩是起点，不是终点。感谢每一位沈氏人的付出 🙏 <span class="topic">#沈氏集团#</span>
+            </div>
+            <div class="post-images cols-1">
+              <div class="post-img"><img src="images/corporate.jpg" alt="江城楼宇局部"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 4,567</span>
+              <span class="post-action">💬 1,234</span>
+              <span class="post-action">♡ 18,901</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 个人 - 宠物 -->
+      <article class="post">
+        <div class="post-header">
+          <div class="post-avatar"><img src="23456.jpg" alt="沈倦"></div>
+          <div class="post-body">
+            <div class="post-name">
+              沈倦
+              <span class="post-tag tag-life">日常</span>
+            </div>
+            <div class="post-time">6月3日 12:08 · 来自 iPhone 16 Pro</div>
+            <div class="post-content">
+              办公室的新成员——一只叫「倦倦」的布偶猫 🐱 说是来监督我不加班的，结果它自己每天在总裁办睡觉的时间比我还长。员工们已经把它宠上天了，行政部专门给它配了猫窝和自动喂食器。我的威严，不如一只猫 🤷‍♂️
+            </div>
+            <div class="post-images cols-1">
+              <div class="post-img"><img src="images/cat.jpg" alt="办公室里的布偶猫"></div>
+            </div>
+            <div class="post-actions">
+              <span class="post-action">↗ 转发 5,678</span>
+              <span class="post-action">💬 2,345</span>
+              <span class="post-action">♡ 22,456</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-title">关于沈氏集团</div>
+        <div class="company-info">
+          <p>沈氏集团创立于 1987 年，总部位于江城，在东浦、海城、南市等地设有业务布局。现任董事长为沈正德，沈倦负责集团战略创新与区域业务拓展。</p>
+          <div class="biz-tags">
+            <span class="biz-tag">💊 医药</span>
+            <span class="biz-tag">🏯 文旅</span>
+            <span class="biz-tag">💻 科技</span>
+            <span class="biz-tag">🛍️ 商业</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">热门话题</div>
+        <div class="hot-topic">
+          <span class="topic-name">#沈氏生物医药#</span>
+          <span class="topic-hot">热</span>
+        </div>
+        <div class="hot-topic">
+          <span class="topic-name">#云栖古镇#</span>
+          <span class="topic-hot">新</span>
+        </div>
+        <div class="hot-topic">
+          <span class="topic-name">#明鉴3.0#</span>
+          <span class="topic-hot">热</span>
+        </div>
+        <div class="hot-topic">
+          <span class="topic-name">#沈倦的晨跑日记#</span>
+        </div>
+        <div class="hot-topic">
+          <span class="topic-name">#沈氏集团#</span>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">相关关注</div>
+        <div class="recommend-user">
+          <div class="rec-avatar">德</div>
+          <div class="rec-info">
+            <div class="rec-name">沈正德</div>
+            <div class="rec-desc">沈氏集团董事长</div>
+          </div>
+          <span class="rec-follow">+ 关注</span>
+        </div>
+        <div class="recommend-user">
+          <div class="rec-avatar">科</div>
+          <div class="rec-info">
+            <div class="rec-name">沈氏科技官方</div>
+            <div class="rec-desc">沈氏集团科技板块官方微博</div>
+          </div>
+          <span class="rec-follow">+ 关注</span>
+        </div>
+        <div class="recommend-user">
+          <div class="rec-avatar">旅</div>
+          <div class="rec-info">
+            <div class="rec-name">沈氏文旅</div>
+            <div class="rec-desc">让旅行成为生活的一部分</div>
+          </div>
+          <span class="rec-follow">+ 关注</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    © 2025 沈倦的个人微博 · 本页面为虚构角色展示
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose" aria-label="关闭">×</button>
+    <img id="lightboxImg" src="" alt="">
+  </div>
+
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    function openLightbox(src, alt) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt || '';
+      lightbox.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      lightboxImg.src = '';
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.post-img, .card-thumb').forEach(el => {
+      el.addEventListener('click', () => {
+        const img = el.querySelector('img');
+        if (img && img.src) openLightbox(img.src, img.alt);
+      });
+    });
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxImg.addEventListener('click', (e) => e.stopPropagation());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.post-action').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (this.textContent.includes('♡')) {
+          this.style.color = '#e6162d';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
